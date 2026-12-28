@@ -220,12 +220,6 @@ const loginForm = document.getElementById("loginForm");
 const keyInput = document.getElementById("key");
 const message = document.getElementById("message");
 const accessButton = document.getElementById("accessButton");
-function localKeyIsValid(value) {
-    try {
-        const keys = JSON.parse(localStorage.getItem("sleepios-local-keys") || "[]");
-        return keys.some(item => item.key.toLowerCase() === value.toLowerCase() && item.expiresAt > Date.now());
-    } catch (_) { return false; }
-}
 loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
     const submittedKey = keyInput.value.trim();
@@ -237,12 +231,6 @@ loginForm.addEventListener("submit", async function(event) {
     accessButton.textContent = "VALIDANDO...";
 
     try {
-        if (localKeyIsValid(submittedKey)) {
-            message.style.color = "#aaa";
-            message.textContent = "KEY VALIDADA! REDIRECIONANDO...";
-            setTimeout(function() { window.location.href = "./painel.html"; }, 500);
-            return;
-        }
         const response = await fetch(VALIDATION_API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -270,8 +258,7 @@ loginForm.addEventListener("submit", async function(event) {
     } catch (error) {
         console.error("Falha ao validar key", error);
         message.style.color = "#888";
-        message.textContent = localKeyIsValid(submittedKey) ? "KEY VALIDADA! REDIRECIONANDO..." : "SERVIÇO INDISPONÍVEL. TENTE NOVAMENTE.";
-        if (localKeyIsValid(submittedKey)) setTimeout(function() { window.location.href = "./painel.html"; }, 500);
+        message.textContent = "SERVIÇO INDISPONÍVEL. TENTE NOVAMENTE.";
     } finally {
         accessButton.disabled = false;
         accessButton.textContent = "ACESSAR PAINEL";
