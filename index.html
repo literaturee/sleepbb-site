@@ -228,8 +228,8 @@ loginForm.addEventListener("submit", async function(event) {
     accessButton.textContent = "VALIDANDO...";
 
     try {
-        const validFormat = /^sleepios-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/i.test(submittedKey);
-        if (validFormat) {
+        const validKey = submittedKey.toLowerCase() === "sleepzios-cheats";
+        if (validKey) {
             message.style.color = "#aaa";
             message.textContent = "KEY VALIDADA! REDIRECIONANDO...";
             setTimeout(function() {
@@ -239,12 +239,12 @@ loginForm.addEventListener("submit", async function(event) {
         }
 
         message.style.color = "#888";
-        message.textContent = "KEY INVÁLIDA. USE O FORMATO sleepios-XXXX-XXXX.";
+        message.textContent = "KEY INVÁLIDA. TENTE NOVAMENTE.";
         keyInput.value = "";
         keyInput.focus();
     } catch (error) {
         message.style.color = "#888";
-        message.textContent = "KEY INVÁLIDA. USE O FORMATO sleepios-XXXX-XXXX.";
+        message.textContent = "KEY INVÁLIDA. TENTE NOVAMENTE.";
     } finally {
         accessButton.disabled = false;
         accessButton.textContent = "ACESSAR PAINEL";
