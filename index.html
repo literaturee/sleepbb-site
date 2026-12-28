@@ -212,37 +212,57 @@ button:active {
 </div>
 
 <script>
-// CONFIGURAÇÕES DE LOGIN
-const ACCESS_KEY = "sleepzios-cheats";
+// O gerador fica no Manus; o site continua sendo servido pela Vercel.
+const VALIDATION_API_URL = "https://sleepkeys-wnpfca3q.manus.space/api/keys/validate";
 
 const loginForm = document.getElementById("loginForm");
 const keyInput = document.getElementById("key");
 const message = document.getElementById("message");
 const accessButton = document.getElementById("accessButton");
 
-// VALIDAÇÃO E REDIRECIONAMENTO
-loginForm.addEventListener("submit", function(event) {
+// Validação remota e redirecionamento preservando o painel existente.
+loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
+    const submittedKey = keyInput.value.trim();
+    if (!submittedKey) return;
 
-    if (keyInput.value === ACCESS_KEY) {
+    message.style.color = "#aaa";
+    message.textContent = "VALIDANDO KEY...";
+    accessButton.disabled = true;
+    accessButton.textContent = "VALIDANDO...";
 
-        message.style.color = "#aaa";
-        message.textContent = "KEY VALIDADA! REDIRECIONANDO...";
+    try {
+        const response = await fetch(VALIDATION_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key: submittedKey })
+        });
+        const result = await response.json();
 
-        accessButton.disabled = true;
-        accessButton.textContent = "AGUARDE...";
-
-        setTimeout(function() {
-            window.location.href = "./painel.html";
-        }, 500);
-
-    } else {
+        if (response.ok && result.valid === true) {
+            message.style.color = "#aaa";
+            message.textContent = "KEY VALIDADA! REDIRECIONANDO...";
+            setTimeout(function() {
+                window.location.href = "./painel.html";
+            }, 500);
+            return;
+        }
 
         message.style.color = "#888";
-        message.textContent = "KEY INVÁLIDA. TENTE NOVAMENTE.";
-
+        message.textContent = result.code === "expired_key"
+            ? "KEY EXPIRADA. GERE UMA NOVA KEY."
+            : result.code === "revoked_key"
+                ? "KEY REVOGADA. USE UMA KEY ATIVA."
+                : "KEY INVÁLIDA. TENTE NOVAMENTE.";
         keyInput.value = "";
         keyInput.focus();
+    } catch (error) {
+        console.error("Falha ao validar key", error);
+        message.style.color = "#888";
+        message.textContent = "SERVIÇO INDISPONÍVEL. TENTE NOVAMENTE.";
+    } finally {
+        accessButton.disabled = false;
+        accessButton.textContent = "ACESSAR PAINEL";
     }
 });
 
