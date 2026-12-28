@@ -169,13 +169,6 @@ button:active {
     }
 }
 
-/* GERADOR DE KEY */
-.generator-box { margin-top: 18px; padding-top: 18px; border-top: 1px solid #242424; }
-.generator-box h2 { font-size: 13px; margin-bottom: 8px; letter-spacing: 1px; }
-.generator-box p { color: #777; font-size: 11px; margin-bottom: 12px; }
-#generateButton { background: #1e1e1e; color: #fff; border: 1px solid #444; height: 42px; font-size: 11px; }
-#generatedKey { display: none; margin-top: 10px; padding: 11px; border-radius: 8px; border: 1px solid #333; background: #080808; color: #ddd; font: 12px monospace; word-break: break-all; cursor: pointer; }
-
 </style>
 </head>
 
@@ -213,13 +206,6 @@ button:active {
 
     <div id="message"></div>
 
-    <div class="generator-box">
-        <h2>PRECISA DE UMA KEY?</h2>
-        <p>Gere uma chave Sleepios válida por 30 dias.</p>
-        <button type="button" id="generateButton">GERAR KEY</button>
-        <div id="generatedKey" title="Clique para copiar"></div>
-    </div>
-
     <div class="footer">
         SLEEPZIOS CHEATS © 2027
     </div>
@@ -234,31 +220,6 @@ const loginForm = document.getElementById("loginForm");
 const keyInput = document.getElementById("key");
 const message = document.getElementById("message");
 const accessButton = document.getElementById("accessButton");
-const generateButton = document.getElementById("generateButton");
-const generatedKey = document.getElementById("generatedKey");
-
-generateButton.addEventListener("click", async function() {
-    generateButton.disabled = true;
-    generateButton.textContent = "GERANDO...";
-    try {
-        const response = await fetch("https://sleepios-iiaigygh.manus.space/api/keys/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-        const result = await response.json();
-        if (!response.ok || !result.key) throw new Error("generation_failed");
-        generatedKey.textContent = result.key;
-        generatedKey.style.display = "block";
-        generatedKey.onclick = () => navigator.clipboard.writeText(result.key);
-        message.style.color = "#aaa";
-        message.textContent = "KEY GERADA. CLIQUE NELA PARA COPIAR.";
-    } catch (error) {
-        message.style.color = "#888";
-        message.textContent = "GERADOR INDISPONÍVEL. TENTE NOVAMENTE.";
-    } finally {
-        generateButton.disabled = false;
-        generateButton.textContent = "GERAR KEY";
-    }
-});
-
-// Validação remota e redirecionamento preservando o painel existente.
 loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
     const submittedKey = keyInput.value.trim();
