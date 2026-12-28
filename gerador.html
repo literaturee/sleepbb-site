@@ -21,7 +21,7 @@
 <script>
 const API="https://sleepios-iiaigygh.manus.space/api/keys/generate";
 const button=document.getElementById('generate'), result=document.getElementById('result'), msg=document.getElementById('msg');
-button.addEventListener('click',async()=>{button.disabled=true;button.textContent='GERANDO...';msg.textContent='';try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const data=await r.json();if(!r.ok||!data.key)throw Error();result.textContent=data.key;result.style.display='block';msg.textContent='KEY gerada. Toque nela para copiar.';result.onclick=async()=>{await navigator.clipboard.writeText(data.key);msg.textContent='KEY copiada.';};}catch{msg.textContent='Não foi possível gerar agora. Tente novamente.';}finally{button.disabled=false;button.textContent='GERAR KEY';}});
+button.addEventListener('click',async()=>{button.disabled=true;button.textContent='GERANDO...';msg.textContent='Conectando ao servidor...';try{const r=await fetch(API,{method:'POST',mode:'cors',cache:'no-store',headers:{'Accept':'application/json','Content-Type':'application/json'},body:'{}'});const data=await r.json();if(!r.ok||!data.key)throw Error(data.message||'generation_failed');result.textContent=data.key;result.style.display='block';msg.textContent='KEY gerada. Toque nela para copiar.';result.onclick=async()=>{try{await navigator.clipboard.writeText(data.key);msg.textContent='KEY copiada.';}catch{msg.textContent='Segure a KEY e copie manualmente.';}};}catch(error){console.error(error);msg.textContent='Servidor indisponível. Recarregue a página e tente novamente.';}finally{button.disabled=false;button.textContent='GERAR KEY';}});
 </script>
 </body>
 </html>
