@@ -213,9 +213,6 @@ button:active {
 </div>
 
 <script>
-// O gerador fica no Manus; o site continua sendo servido pela Vercel.
-const VALIDATION_API_URL = "https://sleepios-iiaigygh.manus.space/api/keys/validate";
-
 const loginForm = document.getElementById("loginForm");
 const keyInput = document.getElementById("key");
 const message = document.getElementById("message");
@@ -231,14 +228,8 @@ loginForm.addEventListener("submit", async function(event) {
     accessButton.textContent = "VALIDANDO...";
 
     try {
-        const response = await fetch(VALIDATION_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ key: submittedKey })
-        });
-        const result = await response.json();
-
-        if (response.ok && result.valid === true) {
+        const validFormat = /^sleepios-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/i.test(submittedKey);
+        if (validFormat) {
             message.style.color = "#aaa";
             message.textContent = "KEY VALIDADA! REDIRECIONANDO...";
             setTimeout(function() {
@@ -248,17 +239,12 @@ loginForm.addEventListener("submit", async function(event) {
         }
 
         message.style.color = "#888";
-        message.textContent = result.code === "expired_key"
-            ? "KEY EXPIRADA. GERE UMA NOVA KEY."
-            : result.code === "revoked_key"
-                ? "KEY REVOGADA. USE UMA KEY ATIVA."
-                : "KEY INVÁLIDA. TENTE NOVAMENTE.";
+        message.textContent = "KEY INVÁLIDA. USE O FORMATO sleepios-XXXX-XXXX.";
         keyInput.value = "";
         keyInput.focus();
     } catch (error) {
-        console.error("Falha ao validar key", error);
         message.style.color = "#888";
-        message.textContent = "SERVIÇO INDISPONÍVEL. TENTE NOVAMENTE.";
+        message.textContent = "KEY INVÁLIDA. USE O FORMATO sleepios-XXXX-XXXX.";
     } finally {
         accessButton.disabled = false;
         accessButton.textContent = "ACESSAR PAINEL";
